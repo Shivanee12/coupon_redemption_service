@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  coupon: one
+  idempotency_key: MyString
+  status: MyString
+
+two:
+  user: two
+  coupon: two
+  idempotency_key: MyString
+  status: MyString

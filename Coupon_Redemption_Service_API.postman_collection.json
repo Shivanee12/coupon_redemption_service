@@ -1,0 +1,205 @@
+{
+  "info": {
+    "name": "Coupon Redemption Service API",
+    "description": "API collection for testing the Rails coupon redemption service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Redeem Coupon - Success",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": 1,\n  \"coupon_id\": 2,\n  \"idempotency_key\": \"test-success-{{timestamp}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/redeem",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "redeem"
+          ]
+        },
+        "description": "Successfully redeem a coupon. Should return 202 Accepted with redemption_id."
+      },
+      "response": []
+    },
+    {
+      "name": "Redeem Coupon - Duplicate Idempotency Key",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": 1,\n  \"coupon_id\": 2,\n  \"idempotency_key\": \"duplicate-key\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/redeem",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "redeem"
+          ]
+        },
+        "description": "Try to redeem with same idempotency key. Should return 409 Conflict."
+      },
+      "response": []
+    },
+    {
+      "name": "Redeem Coupon - Already Redeemed by User",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": 1,\n  \"coupon_id\": 1,\n  \"idempotency_key\": \"already-redeemed-{{timestamp}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/redeem",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "redeem"
+          ]
+        },
+        "description": "Try to redeem a coupon already redeemed by this user. Should return 409 Conflict."
+      },
+      "response": []
+    },
+    {
+      "name": "Redeem Coupon - Invalid Parameters",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": \"invalid\",\n  \"coupon_id\": 1\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/redeem",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "redeem"
+          ]
+        },
+        "description": "Send invalid parameters. Should return 400 Bad Request."
+      },
+      "response": []
+    },
+    {
+      "name": "Check Sidekiq Stats",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/sidekiq/stats",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "sidekiq",
+            "stats"
+          ]
+        },
+        "description": "Check Sidekiq job processing statistics."
+      },
+      "response": []
+    },
+    {
+      "name": "Load Test - Multiple Redemptions",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": {{user_id}},\n  \"coupon_id\": {{coupon_id}},\n  \"idempotency_key\": \"load-test-{{timestamp}}-{{$randomInt}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/redeem",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "redeem"
+          ]
+        },
+        "description": "Load testing endpoint with variables. Use Runner to execute multiple times."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "timestamp",
+      "value": "",
+      "type": "any",
+      "description": "Current timestamp for unique keys"
+    },
+    {
+      "key": "user_id",
+      "value": "2",
+      "type": "string",
+      "description": "User ID for testing"
+    },
+    {
+      "key": "coupon_id",
+      "value": "2",
+      "type": "string",
+      "description": "Coupon ID for testing"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Set timestamp for unique idempotency keys",
+          "pm.variables.set(\"timestamp\", new Date().getTime());"
+        ]
+      }
+    }
+  ]
+}
