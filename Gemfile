@@ -43,7 +43,7 @@ gem "image_processing", "~> 1.2"
 # Sidekiq background job processing
 gem "sidekiq", "~> 7.3"
 # Redis for Sidekiq
-gem "redis", "~> 4.8"
+gem "redis", "~> 5.4"
 gem "hiredis"
 gem "connection_pool", "~> 2.4"
 group :development, :test do
