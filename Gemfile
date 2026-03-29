@@ -41,7 +41,7 @@ gem "thruster", require: false
 gem "image_processing", "~> 1.2"
 
 # Sidekiq background job processing
-gem "sidekiq", "~> 7.3"
+gem "sidekiq", "~> 8.0"
 # Redis for Sidekiq
 gem "redis", "~> 4.8"
 gem "hiredis"
